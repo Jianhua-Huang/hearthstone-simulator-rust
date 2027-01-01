@@ -1,0 +1,8 @@
+* text=auto
+*.rs text eol=lf
+*.tsv text eol=lf
+*.gz binary
+*.py text eol=lf
+*.toml text eol=lf
+Cargo.lock text eol=lf
+fixtures/history_396.txt text eol=lf

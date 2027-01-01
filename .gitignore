@@ -1,0 +1,15 @@
+/target/
+/web_ui/static/assets/
+/outputs/
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+!.env.example
+/.codex-attachments/
+/.tools/
+# Local leftovers of earlier checkouts, never needed by Cargo.
+/rust/target/
+/data/extracted/
+/reports/decompiled/
