@@ -207,7 +207,7 @@ fn body(id: Name) -> Effect {
         "cards.assemble_damage_health.draw" | "cards.assemble_play_reaction.draw" => Draw(1),
         "cards.empire_cthun.choose" => Skill,
         "cards.assemble_card_play.next_spell_discount" => DiscountSpell,
-        "cards.black_empire_primitives.prototype" => BuffHand(1, 1),
+        "cards.black_empire_primitives.prototype" => BuffHand(1, 0),
         "cards.assemble_play_reaction.self_health" => BuffSelf(0, 1),
         "cards.black_empire_primitives.golem" => HealHero(3),
         "cards.assemble_native_health_prefixes.survivor_reward" => Survivor,
@@ -646,6 +646,7 @@ impl Book {
         for &id in ["assemble1", "assemble2", "mage1", "mage2"]
             .iter()
             .flat_map(|key| &self.pools[key])
+            .chain(["TIME_720", "TLC_220"].iter())
         {
             let f = self.fragments.get(id).ok_or(1)?;
             let face = self.faces.get_mut(id).ok_or(1)?;

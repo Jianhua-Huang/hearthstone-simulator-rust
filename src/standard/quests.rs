@@ -125,7 +125,7 @@ pub(super) fn definition(name: Name) -> Option<Card> {
             }
             Ok(())
         }),
-        "TLC_817t" | "TLC_817t2" => Card::play(StartQuest(4)),
+        "TLC_817t" | "TLC_817t2" => Card::play(StartQuest(6)),
         "TLC_817t3" => Card::play(CopySelf),
         "TLC_817t4" => Card::default().on(Window::Death, RandomEnemy(5)),
         "TLC_817t5" => Card::play(CopySelf).on(Window::Death, RandomEnemy(5)),

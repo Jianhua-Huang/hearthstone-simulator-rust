@@ -437,6 +437,9 @@ impl Duel {
 
     fn external_cost(&self, i: Seat, f: &Face, id: Option<Id>, mut amount: i64) -> i64 {
         let p = &self.p[i];
+        if f.flags & GOD != 0 {
+            amount = (amount - i64::from(p.extra().old_god_discount)).max(0);
+        }
         let physical = id.map(|x| &self.e[x]);
         let power = matches!(f.kind, "hero_power" | "power");
         // Live providers can predate or follow the player's modifiers. Most

@@ -2736,7 +2736,9 @@ impl Duel {
             TinyFromHand => {
                 if self.p[i].board.len() < 7 {
                     if let Some(x) = self.random_hand_minion(i) {
-                        self.tiny_summon(i, x, k)?;
+                        self.p[i].hand.retain(|&y| y != x);
+                        self.set_stats(x, 1, 1);
+                        self.recruit(i, i, x, k)?;
                     }
                 }
             }
@@ -3757,9 +3759,13 @@ impl Duel {
                     self.perform(i, id, RandomEnemy(excess as i32), k)?;
                 }
             }
-            Larvae(n) => {
+            Larvae(n, free) => {
                 for c in self.pick(&format!("larva{}", self.role(i) + 1), n, true)? {
-                    self.gain(i, c)?;
+                    let x = self.alloc(c)?;
+                    if free {
+                        self.e[x].set_cost(0);
+                    }
+                    self.give(i, x);
                 }
             }
             SummonOwnTurn(c) => {

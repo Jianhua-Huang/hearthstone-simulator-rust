@@ -169,11 +169,14 @@ fn deck_secrets(g: &mut Duel, Play { i, .. }: Play) -> Checked {
     }
 }
 
-fn wheel(g: &mut Duel, Play { i, id, .. }: Play) -> Checked {
-    let n = g.p[i].hand_cast_count;
-    if n < 10 {
+fn wheel(g: &mut Duel, p: Play) -> Checked {
+    if g.p[p.i].hand_cast_count < 10 {
         return Ok(());
     }
+    spin(g, p)
+}
+pub(super) fn spin(g: &mut Duel, Play { i, id, .. }: Play) -> Checked {
+    let n = g.p[i].hand_cast_count;
     match (g.rng.fraction() * 100.) as usize {
         0..=18 => g.cast_pool_sequence(i, "lesson_wisdom", n.min(30) as u8)?,
         19..=37 => {

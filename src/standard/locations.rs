@@ -354,6 +354,7 @@ impl Duel {
                         | Target::DamagedEnemy
                         | Target::UndamagedMinion
                         | Target::LegendaryMinion
+                        | Target::NonLegendaryMinion { .. }
                         | Target::FriendlyTribe(_)
                         | Target::Wisp
                         | Target::FriendlyProtoss => {

@@ -485,8 +485,10 @@ impl Duel {
         // only the same physical cards still held at play completion.
         for &x in &self.p[i].hand {
             if x != id
-                && (matches!(self.e[x].name(), "EDR_846" | "TOY_341" | "TOY_341t")
-                    || self.e[x].corrupt_form().is_some())
+                && (matches!(
+                    self.e[x].name(),
+                    "EDR_846" | "TOY_341" | "TOY_341t" | "BE_EVENT_104"
+                ) || self.e[x].corrupt_form().is_some())
                 && n > self.cost(i, x)
             {
                 self.e[x].extra_mut().corrupt_source = Some(id);

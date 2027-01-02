@@ -30,12 +30,14 @@ fn material_distinguishes_recruit_copy_and_transform() {
         assert_eq!(g.p[0].deck[0], other);
     }
     let mut g = fixture(&["LOOT_412", "AT_101"]);
+    let held = g.p[0].hand[1];
     play(&mut g, 1, 0);
     g.damage(g.p[0].board[0], 3);
     g.deaths().unwrap();
     let x = g.p[0].board[0];
     assert_eq!((g.e[x].name(), g.e[x].atk, g.e[x].hp), ("AT_101", 1, 1));
-    assert_eq!(g.e[g.p[0].hand[0]].hp, 6);
+    assert_eq!(x, held);
+    assert!(g.p[0].hand.is_empty());
 }
 
 #[test]

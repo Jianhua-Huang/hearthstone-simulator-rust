@@ -90,8 +90,8 @@ mod trials;
 use timers::{Ongoing, Timer};
 mod titans;
 pub(crate) mod training;
-pub(crate) mod turn;
 mod triggers;
+pub(crate) mod turn;
 mod view;
 #[cfg(feature = "web")]
 pub mod web;
@@ -101,6 +101,8 @@ use cards::{Aura, Card, Condition, Effect, HandAction, Passing, Play, Target, Wi
 mod diagnostics;
 #[cfg(test)]
 mod migration_tests;
+#[cfg(test)]
+mod patch3722_tests;
 #[cfg(test)]
 mod reference_tests;
 #[cfg(test)]
@@ -1828,6 +1830,7 @@ struct Attachments {
     redirected_to: Option<Id>,
     stored: Option<Name>,
     corrupt_source: Option<Id>,
+    loot_partner: Option<(Id, i32)>,
     stat_bonus: Option<(i64, i64)>,
     discard_link: Option<(Id, i32)>,
     held_hammer: Option<(i64, i64)>,
@@ -2034,6 +2037,8 @@ struct CardHistory {
     lunar_deadlines: Vec<i32>,
     hand_deadlines: Vec<(i32, Id, i32, Name)>,
     corrupted_plays: Vec<Name>,
+    played_old_god: bool,
+    old_god_discount: i32,
     saved_hands: Vec<(Id, Vec<Id>)>,
     investigations: Vec<Name>,
     contraband: Vec<Name>,

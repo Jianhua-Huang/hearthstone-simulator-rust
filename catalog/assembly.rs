@@ -117,6 +117,7 @@ pub(super) fn compile(
             menu(menus, format!("{key}.{a}"), seconds);
         }
     };
+    let mut menus = Menus::new();
     let mage = roles.iter().position(|&r| r == "mage").unwrap();
     for (i, _) in roles.iter().enumerate() {
         let n = i + 1;
@@ -141,8 +142,8 @@ pub(super) fn compile(
                 })
                 .map(|c| c.id)
                 .collect();
-            pairs(&format!("{group}{n}"), &ids, &eligible, pools);
-            menu(pools, format!("{name}{n}"), ids);
+            pairs(&format!("{group}{n}"), &ids, &eligible, &mut menus);
+            menu(&mut menus, format!("{name}{n}"), ids);
         }
         for name in [
             "mech", "chisel", "BE_044.", "BE_262.", "BE_851.", "BE_229.", "BE_571.",
@@ -160,7 +161,7 @@ pub(super) fn compile(
                     _ => unreachable!(),
                 })
                 .map(|c| c.id);
-            menu(pools, format!("{name}{n}"), ids);
+            menu(&mut menus, format!("{name}{n}"), ids);
         }
     }
     let possible: Vec<_> = donors
@@ -173,6 +174,19 @@ pub(super) fn compile(
         .copied()
         .filter(|c| cards[c].kind == "minion")
         .collect();
-    pairs("rajh", &primary, &possible, pools);
-    menu(pools, "rajh", primary);
+    pairs("rajh", &primary, &possible, &mut menus);
+    menu(&mut menus, "rajh", primary);
+    // 37.0.2 removed these components from offers. Retain compiled identities
+    // so existing cards, old replays and saved models can still resolve them.
+    for ids in menus.values_mut() {
+        ids.retain(|&id| {
+            !matches!(
+                id,
+                "TIME_720" | "TLC_220" | "MEND_801" | "CORE_RLK_121" | "CORE_SW_047"
+            )
+        });
+    }
+    for (k, v) in menus {
+        menu(pools, k, v);
+    }
 }

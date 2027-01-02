@@ -426,17 +426,17 @@ BE_002	extra	druid	minion	5	5	5	0	taunt	-	none	0	beast	0	0	0
 BE_004	standard	paladin	minion	5	4	4	0	-	-	legendary	0	-	1	0	1
 BE_005	standard	warlock	spell	3	0	0	0	-	shadow	epic	0	-	0	0	0
 BE_008	standard	neutral	minion	3	2	5	0	-	-	epic	0	-	0	0	0
-BE_009	deck	neutral	minion	9	7	5	0	old_god	-	legendary	0	-	1	0	1
+BE_009	deck	neutral	minion	10	7	5	0	old_god	-	legendary	0	-	1	0	1
 BE_012	standard	priest	minion	3	3	2	0	-	-	epic	0	-	1	0	0
 BE_013	deck	neutral	minion	10	12	12	0	old_god	-	legendary	0	-	0	0	1
 BE_013t1	extra	neutral	spell	0	0	0	0	-	-	none	0	-	0	0	0
 BE_013t2	extra	neutral	spell	2	0	0	0	-	-	none	0	-	0	0	0
 BE_013t3	extra	neutral	spell	0	0	0	0	-	-	none	0	-	0	0	0
 BE_013t4	extra	neutral	spell	2	0	0	0	-	-	none	0	-	0	0	0
-BE_013t5	extra	neutral	minion	2	2	3	0	taunt	-	none	0	-	0	0	0
+BE_013t5	extra	neutral	minion	2	2	2	0	taunt	-	none	0	-	0	0	0
 BE_014	standard	neutral	minion	4	2	2	0	-	-	rare	0	-	1	0	0
 BE_017	deck	neutral	minion	15	5	7	0	old_god	-	legendary	0	-	0	0	1
-BE_036	standard	neutral	minion	9	9	7	0	-	-	legendary	0	-	1	0	1
+BE_036	standard	neutral	minion	10	9	7	0	-	-	legendary	0	-	1	0	1
 BE_042	standard	warrior	spell	2	0	0	0	-	fire	epic	0	-	0	0	0
 BE_044	standard	neutral	minion	3	3	3	0	-	-	common	0	beast,mech	1	0	0
 BE_045	standard	priest	minion	5	4	6	0	taunt	-	epic	0	-	1	0	0
@@ -444,7 +444,7 @@ BE_055	standard	warrior	minion	4	4	3	0	-	-	legendary	0	-	1	0	1
 BE_055t	extra	warrior	weapon	1	3	0	3	-	-	none	0	-	0	0	0
 BE_071	standard	rogue	spell	0	0	0	0	-	shadow	common	0	-	0	0	0
 BE_085	standard	warlock	spell	2	0	0	0	-	shadow	common	0	-	0	0	0
-BE_085t	extra	warlock	minion	4	3	5	0	taunt	-	none	0	-	0	0	0
+BE_085t	extra	warlock	minion	3	2	4	0	taunt	-	none	0	-	0	0	0
 BE_086	standard	warlock	spell	4	0	0	0	-	shadow	rare	0	-	0	0	0
 BE_087	standard	warlock	spell	2	0	0	0	-	shadow	common	0	-	0	0	0
 BE_087t	extra	warlock	minion	2	0	3	0	taunt	-	none	0	-	0	0	0
@@ -476,7 +476,7 @@ BE_209	standard	shaman	minion	7	7	7	0	-	-	legendary	0	elemental	1	0	1
 BE_220	standard	priest	spell	1	0	0	0	-	shadow	common	0	-	0	0	0
 BE_221	standard	priest	spell	3	0	0	0	-	shadow	rare	0	-	0	0	0
 BE_222	standard	priest	spell	5	0	0	0	-	shadow	common	0	-	0	0	0
-BE_222t	extra	priest	minion	5	5	5	0	lifesteal	-	none	0	beast	0	0	0
+BE_222t	extra	priest	minion	3	3	4	0	lifesteal	-	none	0	beast	0	0	0
 BE_223	standard	priest	spell	1	0	0	0	-	shadow	common	0	-	0	0	0
 BE_227	standard	priest	weapon	3	0	0	3	-	-	legendary	0	-	0	0	1
 BE_228	standard	priest	minion	1	1	2	0	-	-	rare	0	-	1	0	0
@@ -499,7 +499,7 @@ BE_265	standard	demon_hunter	spell	6	0	0	0	-	-	epic	0	-	0	0	0
 BE_270	standard	mage	minion	5	2	4	0	-	-	epic	0	-	1	0	0
 BE_283	deck	death_knight	minion	4	4	4	0	-	-	epic	0	-	1	0	0
 BE_284	standard	death_knight	spell	3	0	0	0	-	frost	common	0	-	0	0	0
-BE_285	standard	death_knight	minion	2	3	3	0	lifesteal	-	common	0	-	0	0	0
+BE_285	deck	death_knight	minion	2	3	4	0	lifesteal	-	common	0	-	0	0	0
 BE_287	deck	death_knight	minion	8	8	1	0	-	-	legendary	0	-	1	0	1
 BE_298	standard	death_knight	minion	2	2	2	0	-	-	rare	0	-	1	0	0
 BE_302	standard	shaman	spell	1	0	0	0	-	fire	rare	0	-	0	0	0
@@ -512,15 +512,15 @@ BE_327t2	extra	neutral	minion	4	5	4	0	-	-	epic	0	-	1	0	0
 BE_327t3	extra	neutral	minion	4	5	4	0	-	-	epic	0	-	1	0	0
 BE_337	standard	shaman	minion	6	5	5	0	-	-	legendary	0	elemental	1	0	1
 BE_349	standard	shaman	weapon	4	2	0	2	-	-	common	0	-	0	0	0
-BE_349t	extra	shaman	minion	2	2	2	0	rush	-	none	0	elemental	0	0	0
+BE_349t	extra	shaman	minion	2	2	1	0	rush	-	none	0	elemental	0	0	0
 BE_541	standard	rogue	minion	2	3	2	0	deathrattle	-	rare	0	-	0	0	0
 BE_550	standard	hunter	minion	6	3	3	0	deathrattle	-	rare	0	mech	1	0	0
-BE_552	standard	hunter	weapon	3	2	0	2	-	-	common	0	-	0	0	0
-BE_553	standard	hunter	spell	2	0	0	0	-	-	rare	0	-	0	0	0
+BE_552	standard	hunter	weapon	3	3	0	2	-	-	common	0	-	0	0	0
+BE_553	standard	hunter	spell	1	0	0	0	-	-	rare	0	-	0	0	0
 BE_553t	extra	hunter	spell	0	0	0	0	-	fire	none	0	-	0	0	0
 BE_554	standard	hunter	spell	5	0	0	0	-	fire	rare	0	-	0	0	0
 BE_555	standard	hunter	spell	8	0	0	0	-	arcane	epic	0	-	0	0	0
-BE_557	standard	warrior	minion	7	7	7	0	-	-	legendary	0	-	1	0	1
+BE_557	standard	warrior	minion	6	6	6	0	-	-	legendary	0	-	1	0	1
 BE_558	standard	warrior	weapon	1	2	0	2	-	-	common	0	-	0	0	0
 BE_559	standard	warrior	spell	2	0	0	0	-	-	rare	0	-	0	0	0
 BE_560	standard	warrior	minion	8	6	6	0	charge	-	rare	0	-	1	0	0
@@ -549,7 +549,7 @@ BE_720t7	extra	warlock	minion	1	2	1	0	combo	-	none	0	beast	0	0	0
 BE_720t8	extra	mage	minion	1	2	1	0	combo	-	none	0	beast	0	0	0
 BE_720t9	extra	warrior	minion	1	2	1	0	combo	-	none	0	beast	0	0	0
 BE_721	standard	rogue	minion	8	4	5	0	-	-	rare	0	beast	1	0	0
-BE_722	standard	rogue	minion	3	4	2	0	deathrattle	-	common	0	beast	0	0	0
+BE_722	standard	rogue	minion	4	5	4	0	deathrattle	-	common	0	beast	0	0	0
 BE_723	standard	rogue	minion	4	4	4	0	-	-	epic	0	-	0	0	0
 BE_724	standard	rogue	spell	2	0	0	0	-	shadow	rare	0	-	0	0	0
 BE_725	standard	rogue	minion	5	6	5	0	-	-	legendary	0	-	1	0	1
@@ -587,7 +587,7 @@ BE_781t6	extra	death_knight	minion	7	9	6	0	-	-	legendary	0	undead,beast	1	0	1
 BE_781t7	extra	death_knight	minion	7	9	6	0	-	-	legendary	0	undead,beast	1	0	1
 BE_781t8	extra	death_knight	minion	7	9	6	0	-	-	legendary	0	undead,beast	1	0	1
 BE_781t9	extra	death_knight	minion	7	9	6	0	-	-	legendary	0	undead,beast	1	0	1
-BE_784	deck	neutral	minion	10	10	10	0	old_god	-	legendary	0	-	1	0	1
+BE_784	deck	neutral	minion	9	10	10	0	old_god	-	legendary	0	-	1	0	1
 BE_790	standard	priest	minion	8	3	3	0	taunt	-	legendary	0	-	1	0	1
 BE_801	standard	druid	spell	2	0	0	0	-	nature	common	0	-	0	0	0
 BE_802	standard	druid	spell	2	0	0	0	-	nature	epic	0	-	0	0	0
@@ -616,7 +616,12 @@ BE_999	standard	neutral	minion	6	6	6	0	-	-	common	0	mech,beast	0	0	0
 BE_EVENT_100	standard	death_knight	spell	5	0	0	0	-	shadow	epic	0	-	0	0	0
 BE_EVENT_101	standard	mage	spell	6	0	0	0	-	arcane	epic	0	-	0	0	0
 BE_EVENT_102	standard	priest	spell	5	0	0	0	-	shadow	epic	0	-	0	0	0
-BE_EVENT_107	deck	warrior	minion	3	3	3	0	-	-	epic	0	-	1	0	0
+BE_EVENT_103	standard	warlock	minion	2	2	2	0	-	-	epic	0	demon	1	0	0
+BE_EVENT_104	standard	paladin	minion	3	2	4	0	-	-	epic	0	-	1	0	0
+BE_EVENT_105	standard	mage	minion	6	6	6	0	-	-	epic	0	-	1	0	0
+BE_EVENT_106	standard	druid	spell	5	0	0	0	-	arcane	epic	0	-	0	0	0
+BE_EVENT_107	standard	warrior	minion	3	3	3	0	-	-	epic	0	-	1	0	0
+BE_EVENT_108	standard	rogue	spell	4	0	0	0	-	shadow	epic	0	-	0	0	0
 BG31_BOB	extra	neutral	minion	6	4	5	0	-	-	legendary	0	-	1	0	1
 BG31_BOBt	extra	neutral	spell	0	0	0	0	-	-	none	0	-	0	0	0
 BG31_BOBt2	extra	neutral	spell	0	0	0	0	-	-	none	0	-	0	0	0
@@ -1129,7 +1134,7 @@ CATA_569	standard	shaman	spell	4	0	0	0	-	-	common	0	-	0	0	0
 CATA_570	standard	shaman	minion	10	10	10	0	-	-	legendary	0	elemental	1	0	1
 CATA_580	standard	warrior	weapon	3	3	0	2	herald	-	common	0	-	1	0	0
 CATA_580t	extra	warrior	minion	1	2	1	0	deathrattle	-	none	0	elemental	0	0	0
-CATA_581	standard	warrior	spell	6	0	0	0	-	fire	epic	0	-	0	0	0
+CATA_581	standard	warrior	spell	5	0	0	0	-	fire	epic	0	-	0	0	0
 CATA_582	standard	warrior	spell	2	0	0	0	-	fire	common	0	-	0	0	0
 CATA_584	standard	warrior	location	3	0	0	3	-	-	rare	0	-	0	0	0
 CATA_585	standard	warrior	spell	1	0	0	0	-	fire	rare	0	-	0	0	0
@@ -1959,7 +1964,7 @@ DINO_407	standard	rogue	minion	3	3	4	0	-	-	legendary	0	beast,elemental	0	0	1
 DINO_408	standard	rogue	weapon	2	2	0	2	deathrattle	-	rare	0	-	1	0	0
 DINO_409	standard	mage	minion	7	3	6	0	taunt	-	rare	0	beast,mech	0	0	0
 DINO_410	standard	neutral	minion	3	0	3	0	deathrattle	-	legendary	0	-	0	0	1
-DINO_410t	extra	neutral	minion	10	20	20	0	taunt	-	none	0	beast	0	0	0
+DINO_410t	extra	neutral	minion	10	20	20	0	-	-	none	0	beast	0	0	0
 DINO_410t2	extra	neutral	minion	3	0	3	0	deathrattle	-	legendary	0	-	0	0	1
 DINO_410t3	extra	neutral	minion	3	0	3	0	deathrattle	-	legendary	0	-	0	0	1
 DINO_410t4	extra	neutral	minion	3	0	3	0	deathrattle	-	legendary	0	-	0	0	1
@@ -1989,6 +1994,7 @@ DMF_002	extra	neutral	minion	9	5	7	0	-	-	legendary	0	-	1	0	1
 DMF_004	extra	neutral	minion	10	7	5	0	-	-	legendary	0	-	1	0	1
 DMF_044	extra	neutral	minion	2	5	1	0	taunt	-	common	0	elemental	0	0	0
 DMF_053	extra	priest	minion	9	8	8	0	taunt	-	epic	0	elemental	0	0	0
+DMF_054t	extra	priest	spell	2	0	0	0	corrupted	shadow	common	0	-	0	0	0
 DMF_056	extra	priest	minion	8	8	8	0	-	-	legendary	0	-	1	0	1
 DMF_057	extra	druid	spell	2	0	0	0	-	arcane	common	0	-	0	0	0
 DMF_058	extra	druid	spell	2	0	0	0	-	nature	common	0	-	0	0	0
@@ -2025,6 +2031,7 @@ DMF_083t	extra	hunter	minion	2	1	5	0	corrupted,poisonous	-	common	0	beast	0	0	0
 DMF_085	extra	hunter	minion	7	8	5	0	deathrattle	-	rare	0	mech	0	0	0
 DMF_087	extra	hunter	minion	5	5	5	0	rush	-	rare	0	beast	0	0	0
 DMF_089	extra	hunter	minion	6	4	4	0	-	-	legendary	0	-	1	0	1
+DMF_090t	extra	hunter	spell	2	0	0	0	corrupted	-	epic	0	-	0	0	0
 DMF_091	extra	neutral	minion	2	2	1	0	-	-	common	0	-	1	0	0
 DMF_100	extra	mage	minion	2	3	2	0	-	-	common	0	elemental	1	0	0
 DMF_100t	extra	mage	minion	1	1	2	0	-	-	none	0	elemental	0	0	0
@@ -2045,6 +2052,8 @@ DMF_111	extra	warlock	minion	3	3	4	0	-	-	common	0	demon	1	0	0
 DMF_114	extra	warlock	minion	2	1	5	0	taunt	-	common	0	demon	0	0	0
 DMF_115	extra	warlock	minion	3	3	3	0	-	-	epic	0	-	1	0	0
 DMF_116	extra	priest	minion	4	4	4	0	-	-	legendary	0	-	1	0	1
+DMF_117t	extra	warlock	spell	4	0	0	0	corrupted,corrupt	-	epic	0	-	0	0	0
+DMF_117t2	extra	warlock	spell	4	0	0	0	corrupted	-	epic	0	-	0	0	0
 DMF_118	extra	warlock	minion	6	8	8	0	corrupt	-	legendary	0	demon	1	0	1
 DMF_118t	extra	warlock	minion	6	8	8	0	corrupted	-	legendary	0	demon	1	0	1
 DMF_120	extra	priest	minion	3	2	5	0	-	-	rare	0	-	0	0	0
@@ -2060,6 +2069,7 @@ DMF_174	extra	neutral	minion	4	3	4	0	corrupt	-	common	0	-	1	0	0
 DMF_174t	extra	neutral	minion	4	3	4	0	corrupted	-	common	0	-	1	0	0
 DMF_184	extra	priest	minion	3	4	3	0	corrupt,taunt	-	common	0	-	0	0	0
 DMF_184t	extra	priest	minion	3	4	7	0	corrupted,taunt	-	common	0	-	0	0	0
+DMF_186a	extra	priest	spell	4	0	0	0	corrupted	shadow	rare	0	-	0	0	0
 DMF_188	extra	neutral	minion	10	10	10	0	-	-	legendary	0	-	1	0	1
 DMF_189	extra	neutral	minion	2	1	2	0	-	-	common	0	-	1	0	0
 DMF_190	extra	neutral	minion	4	3	5	0	windfury	-	common	0	elemental,beast	0	0	0
@@ -2079,6 +2089,7 @@ DMF_236	extra	paladin	spell	1	0	0	0	secret	shadow	epic	0	-	0	0	0
 DMF_237	extra	paladin	minion	3	3	2	0	-	-	rare	0	-	0	0	0
 DMF_240	extra	paladin	minion	5	5	5	0	-	-	legendary	0	demon	1	0	1
 DMF_241	extra	paladin	minion	8	7	5	0	-	-	legendary	0	draenei	1	0	1
+DMF_244t	extra	paladin	spell	3	0	0	0	corrupted	-	common	0	-	0	0	0
 DMF_247	extra	demon_hunter	minion	3	2	5	0	corrupt,taunt	-	common	0	demon	0	0	0
 DMF_247t	extra	demon_hunter	minion	3	3	6	0	corrupted,lifesteal,taunt	-	common	0	demon	0	0	0
 DMF_248	extra	demon_hunter	minion	3	4	3	0	corrupt	-	epic	0	elemental	0	0	0
@@ -2098,6 +2109,7 @@ DMF_521t	extra	warrior	weapon	3	3	0	2	-	-	none	0	-	0	0	0
 DMF_523	extra	warrior	minion	2	1	3	0	rush,deathrattle	-	rare	0	mech	0	0	0
 DMF_523t	extra	neutral	minion	1	1	1	0	rush	-	none	0	-	0	0	0
 DMF_525	extra	warrior	minion	5	3	5	0	-	-	legendary	0	-	1	0	1
+DMF_526a	extra	warrior	spell	1	0	0	0	corrupted	-	rare	0	-	0	0	0
 DMF_528	extra	warrior	minion	5	5	5	0	rush	-	epic	0	dragon	0	0	0
 DMF_529	extra	warrior	minion	2	1	4	0	-	-	legendary	0	-	0	0	1
 DMF_531	extra	warrior	minion	2	3	2	0	-	-	common	0	mech	1	0	0
@@ -2114,6 +2126,7 @@ DMF_704	extra	shaman	minion	2	2	2	0	-	-	common	0	elemental	1	0	0
 DMF_707	extra	shaman	minion	3	3	4	0	-	-	epic	0	murloc	0	0	0
 DMF_708	extra	shaman	minion	5	4	5	0	-	-	legendary	0	-	0	0	1
 DMF_709	extra	shaman	minion	3	0	4	0	-	-	legendary	0	totem	0	0	1
+DMF_730t	extra	druid	spell	3	0	0	0	corrupted	-	rare	0	-	0	0	0
 DMF_732	extra	druid	spell	8	0	0	0	-	nature	epic	0	-	0	0	0
 DMF_733	extra	druid	minion	3	2	2	0	-	-	legendary	0	-	1	0	1
 DMF_734	extra	druid	minion	5	4	6	0	taunt,deathrattle	-	legendary	0	-	0	0	1
@@ -3531,7 +3544,7 @@ JAIL_313	standard	mage	minion	5	3	3	0	-	-	rare	0	-	1	0	0
 JAIL_315	standard	mage	spell	3	0	0	0	secret	arcane	rare	0	-	0	0	0
 JAIL_319	standard	mage	spell	1	0	0	0	-	arcane	legendary	0	-	0	0	1
 JAIL_319t	extra	mage	spell	0	0	0	0	-	-	none	0	-	0	0	0
-JAIL_321	standard	mage	minion	5	4	4	0	-	-	epic	0	-	1	0	0
+JAIL_321	standard	mage	minion	5	4	3	0	-	-	epic	0	-	1	0	0
 JAIL_326	standard	paladin	spell	6	0	0	0	-	holy	epic	0	-	0	0	0
 JAIL_327	standard	paladin	spell	3	0	0	0	-	holy	rare	0	-	0	0	0
 JAIL_328	standard	paladin	minion	2	2	2	0	deathrattle	-	common	0	-	0	0	0
@@ -3565,7 +3578,7 @@ JAIL_441	standard	death_knight	spell	2	0	0	0	lifesteal	shadow	rare	0	-	0	0	0
 JAIL_442	standard	death_knight	minion	1	5	1	0	deathrattle	-	epic	0	-	0	0	0
 JAIL_443	standard	death_knight	minion	6	8	8	0	charge	-	legendary	0	undead	0	0	1
 JAIL_443t	extra	death_knight	spell	1	0	0	0	casts_when_drawn	-	none	0	-	0	0	0
-JAIL_444	standard	death_knight	minion	5	5	3	0	-	-	rare	0	-	1	0	0
+JAIL_444	standard	death_knight	minion	6	6	3	0	-	-	rare	0	-	1	0	0
 JAIL_445	standard	death_knight	spell	2	0	0	0	-	-	common	0	-	0	0	0
 JAIL_446	standard	death_knight	minion	4	4	5	0	-	-	legendary	0	undead	1	0	1
 JAIL_446hp	extra	death_knight	hero_power	3	0	0	0	-	-	none	0	-	0	0	0
@@ -5015,7 +5028,7 @@ TIME_026	standard	warlock	spell	1	0	0	0	-	-	rare	0	-	0	0	0
 TIME_027	standard	warlock	spell	2	0	0	0	-	-	common	0	-	0	0	0
 TIME_028	standard	warlock	minion	4	4	4	0	lifesteal	-	rare	0	dragon	1	0	0
 TIME_029	standard	warlock	minion	5	5	5	0	rush	-	common	0	dragon	1	0	0
-TIME_030	standard	warlock	spell	5	0	0	0	-	shadow	epic	0	-	0	0	0
+TIME_030	standard	warlock	spell	7	0	0	0	-	shadow	epic	0	-	0	0	0
 TIME_031	standard	warlock	spell	4	0	0	0	-	-	rare	0	-	0	0	0
 TIME_032	standard	warlock	minion	6	6	7	0	-	-	legendary	0	dragon	1	0	1
 TIME_033	standard	druid	minion	6	3	5	0	rewind	-	common	0	-	1	0	0
@@ -5130,7 +5143,7 @@ TIME_707	standard	druid	spell	2	0	0	0	-	-	epic	0	-	0	0	0
 TIME_710	standard	rogue	minion	4	3	3	0	combo,stealth	-	common	0	-	0	0	0
 TIME_711	standard	rogue	spell	2	0	0	0	combo	-	rare	0	-	0	0	0
 TIME_712	standard	rogue	spell	7	0	0	0	combo	shadow	common	0	-	0	0	0
-TIME_713	standard	rogue	minion	5	4	6	0	-	-	legendary	0	pirate,dragon	1	0	1
+TIME_713	standard	rogue	minion	6	4	6	0	-	-	legendary	0	pirate,dragon	1	0	1
 TIME_713t	extra	rogue	minion	3	0	8	0	deathrattle	-	none	0	-	0	0	0
 TIME_714	standard	warrior	minion	6	7	5	0	-	-	legendary	0	dragon	1	0	1
 TIME_715	standard	warrior	spell	5	0	0	0	-	-	common	0	-	0	0	0

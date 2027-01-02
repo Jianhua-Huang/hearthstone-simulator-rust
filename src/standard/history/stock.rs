@@ -169,7 +169,7 @@ pub(super) fn definition(c: Name) -> Option<Card> {
                 let e = &mut g.e[x];
                 if copied {
                     if e.extra().copied_from.is_some() {
-                        e.discount += 3;
+                        e.discount += 2;
                     }
                 } else if !e.original_for(i) {
                     e.discount += 2;

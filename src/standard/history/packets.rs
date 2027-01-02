@@ -175,7 +175,7 @@ pub(super) fn definition(name: Name) -> Option<Card> {
             g.reactions.push_back(Reaction::Reincarnate(i, owner, name));
             Ok(())
         })
-        .target(SpellMinion),
+        .target(Target::NonLegendaryMinion { friendly: false }),
         "GVG_031" => Card::script(|g, Play { i, t, .. }| {
             g.shuffle_minion_into(i, t, 1 - i);
             Ok(())

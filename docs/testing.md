@@ -9,6 +9,8 @@ cargo test --release --locked --lib history_scenarios
 cargo test --release --locked --lib spell_scenarios
 ```
 
+[37.2.2 固定对局](../fixtures/37.2.2/)为 Rust 自身回归样本，包含 4 局 521 步，独立于旧 Python 对照。两份场景增量按名称覆盖旧版的受影响预期，遇到不再合法的旧指令就验证拒绝及回滚，在该处分叉结束，不把旧轨迹尾部计为通过。旧版原件保留在 fixtures 根目录。历史交接轨迹的重放依赖相应版本的费用、候选顺序和动作。
+
 [固定对局](../src/standard/reference_tests.rs)逐步比对两位玩家可见的观察、合法动作、事件、内部核对字段和胜负。牌组注册测试覆盖职业、符文、数量、伙伴和副牌。专项测试读取 [fixtures](../fixtures/) 内的压缩预期数据，来源为拆分前的固定对照。它们不参与发布库构建。更新预期前应先定位差异，保留失败样本。
 
 ## 可选的训练接口检查

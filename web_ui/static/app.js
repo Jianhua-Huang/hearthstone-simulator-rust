@@ -44,7 +44,7 @@ const perfLog=(()=>{
     }
     function start(path,action){
         const c=message?.observation&&action?entities()[source(action)]:null;
-        const row={ui_id:crypto.randomUUID().replaceAll('-',''),at:new Date().toISOString(),path,
+        const row={ui_id:Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join(''),at:new Date().toISOString(),path,
             action_type:action?.type,card_id:c?.card_id?.slice(0,120),card_name:c?name(c).slice(0,120):undefined,
             scene:scene(),visibility:document.visibilityState,status:'running',phase:'request',stages_ms:{},server_ms:{},started:performance.now()};
         rows.push(row);if(rows.length>limit)rows.shift();save();return row;
@@ -84,7 +84,7 @@ const perfLog=(()=>{
 })();
 function node(tag,text,cls){const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;}
 function button(text,fn){const n=node('button',text);n.disabled=busy;n.onclick=fn;return n;}
-function clearView(){choiceSelection=null;choiceMetadataMessage=null;releasedCardPose=null;cancelTabletopDrag(false);closeBranchChoice();closeCardLab(true);cardCatalog=null;stopBotTimer();botPaused=false;pauseAfterWork=false;botClientError='';hidePreview();clearTargetLine();clearEffects();$('interaction-hint').textContent='';$('interaction-options').replaceChildren();$('cancel-selection').hidden=true;selected=null;message=null;$('diagnostics').open=false;$('mana-feedback').textContent='';resetArmed=false;concedeArmed=false;for(const id of ['players','logs','actions','choice','source','type'])$(id).replaceChildren();$('dto').textContent='';$('game').hidden=true;$('curtain').hidden=true;$('welcome').hidden=false;}
+function clearView(){matchBar({});$('open-match').hidden=true;$('opponent-mode').disabled=false;choiceSelection=null;choiceMetadataMessage=null;releasedCardPose=null;cancelTabletopDrag(false);closeBranchChoice();closeCardLab(true);cardCatalog=null;stopBotTimer();botPaused=false;pauseAfterWork=false;botClientError='';hidePreview();clearTargetLine();clearEffects();$('interaction-hint').textContent='';$('interaction-options').replaceChildren();$('cancel-selection').hidden=true;selected=null;message=null;$('diagnostics').open=false;$('mana-feedback').textContent='';resetArmed=false;concedeArmed=false;for(const id of ['players','logs','actions','choice','source','type'])$(id).replaceChildren();$('dto').textContent='';$('game').hidden=true;$('curtain').hidden=true;$('welcome').hidden=false;}
 async function api(path,body={},trace=null){
     const own=!trace,row=trace||perfLog.start(path),started=performance.now();
     try{
@@ -295,15 +295,20 @@ function card(c){
         n.append(badge);
     }
     n.onclick=()=>clickEntity(c.ref);
-    n.onfocus=()=>schedulePreview(c,n);n.onblur=hidePreview;
+    n.onfocus=()=>{if(matchMedia('(hover:hover)').matches)schedulePreview(c,n);};n.onblur=hidePreview;
+    n.addEventListener('pointerdown',e=>{
+        if(e.pointerType==='touch'&&e.isPrimary&&!selected)schedulePreview(c,n,true);
+    });
+    n.addEventListener('contextmenu',e=>e.preventDefault());
     const wrap=node('div',null,'entity-wrap');wrap.append(n);
     // Keep hover stable when a fanned card lifts away from the pointer.
-    wrap.onpointerenter=()=>schedulePreview(c,n);wrap.onpointerleave=hidePreview;
+    wrap.onpointerenter=e=>{if(e.pointerType!=='touch')schedulePreview(c,n);};wrap.onpointerleave=hidePreview;
     return wrap;
 }
 function zone(label,cards,owner=null){
     const wrap=node('div',null,'card-zone');wrap.append(node('div',label,'hint'));
     const row=node('div',null,'zone');const visible=cards.filter(Boolean);row.style.setProperty('--hand-count',visible.length);
+    wrap.style.setProperty('--count',Math.max(1,visible.length));
     visible.forEach((c,i)=>{
         if(owner!==null)row.append(positionButton(owner,i));
         const entity=card(c);entity.dataset.index=i;entity.dataset.count=visible.length;
@@ -447,6 +452,14 @@ function stopBotTimer(){clearTimeout(botTimer);botTimer=null;botGeneration++;}
 function updateBotControls(){
     const opponent=message?.opponent, ai=opponent?.mode==='ai';
     const failed=!!(opponent?.error||botClientError);
+    if(message?.matchup){
+        $('opponent-mode').disabled=busy;
+        $('switch').hidden=true;
+        $('bot-control').hidden=message.observation.status!=='playing';
+        $('bot-control').textContent=failed?'重试模型':pauseAfterWork?'暂停中…':ai?'暂停':'继续';
+        $('bot-control').disabled=pauseAfterWork||busy&&(!ai||failed);
+        return;
+    }
     if(opponent)$('opponent-mode').value=opponent.mode;
     $('opponent-mode').disabled=busy||!!message?.handoff;
     $('switch').hidden=ai;
@@ -470,9 +483,9 @@ async function setOpponent(mode){
 }
 function scheduleBot(){
     stopBotTimer();
-    if(busy||botPaused||botClientError||!message||message.handoff||message.opponent?.mode!=='ai'||!message.opponent.can_step||message.opponent.error)return;
+    if(!$('welcome').hidden||busy||botPaused||botClientError||!message||message.handoff||message.opponent?.mode!=='ai'||!message.opponent.can_step||message.opponent.error)return;
     const generation=botGeneration;
-    botTimer=setTimeout(()=>{botTimer=null;if(generation===botGeneration)void stepOpponent();},450);
+    botTimer=setTimeout(()=>{botTimer=null;if(generation===botGeneration)void stepOpponent();},message.matchup?Number($('pace').value):450);
 }
 async function stepOpponent(){
     if(busy||botPaused||!message?.opponent?.can_step||message.handoff)return;
@@ -498,14 +511,15 @@ function render(data){
     releasedCardPose=null;
     cancelTabletopDrag(false);
     if(data.card_art)Object.assign(artwork,data.card_art);
-    if(data.preset&&(!message||message.handoff))$('preset').value=data.preset;
+    if(data.preset&&!data.matchup&&(!message||message.handoff||message.matchup))$('preset').value=data.preset;
     closeBranchChoice();hidePreview();clearTargetLine();selected=null;message=data;
     $('mana-feedback').textContent='';
     $('welcome').hidden=true;$('curtain').hidden=!data.handoff;$('game').hidden=!!data.handoff;
+    matchBar(data);
     if(data.handoff){closeCardLab(true);$('handoff-title').textContent=`请玩家${data.seat}接手`;return;}
     const o=data.observation;
     const phase=o.status!=='playing'?(o.winner?'玩家'+o.winner+'获胜':'对局结束 / 平局'):o.opening_stage&&o.opening_stage!=='complete'?'起手换牌':o.active_player===data.seat?'你的回合':data.opponent?.mode==='ai'?'电脑回合':'对手回合 · 请交接座位';
-    $('status').textContent=`第 ${o.turn} 回合 · ${phase} · 座位 ${data.seat}`;
+    if(!data.matchup)$('status').textContent=`第 ${o.turn} 回合 · ${phase} · 座位 ${data.seat}`;
     $('test-mana').value=o.players.find(p=>p.id===data.seat).mana;
     $('players').replaceChildren(...[...o.players].sort((a,b)=>(a.id===data.seat)-(b.id===data.seat)).map(player));
     $('type').replaceChildren(new Option('所有操作',''),...Object.keys(types).map(t=>new Option(types[t],t)));
@@ -551,14 +565,14 @@ function updateChoiceControls(){
     if(state.needsFocus&&!busy){state.needsFocus=false;$('choice').querySelector(state.hidden?'.choice-hide':'button:not(:disabled),input:not(:disabled)')?.focus({preventScroll:true});}
 }
 function renderChoice(){
-    const c=message.observation.pending_choice,panel=$('choice');
+    const c=message.matchup?.mode==='watch'?null:message.observation.pending_choice,panel=$('choice');
     panel.classList.remove('assemble-choice','assembly-hidden','game-choice','mulligan-choice','choice-hidden');
     for(const attr of ['role','aria-modal','aria-labelledby'])panel.removeAttribute(attr);
     panel.hidden=!c;panel.replaceChildren();
     if(!c){assemblySelection=null;choiceSelection=null;return;}
     if(!c.options){
         assemblySelection=null;choiceSelection=null;
-        if(message.opponent?.mode==='ai'){panel.hidden=true;return;}
+        if(message.matchup||message.opponent?.mode==='ai'){panel.hidden=true;return;}
         panel.append(node('h2',`等待玩家${c.player_id}选择。`),button('交接座位',()=>$('switch').click()));return;
     }
     if(c.purpose==='assemble'&&c.min_count===1&&c.max_count===1&&c.options.some(option=>assemblyRecipe(option.card_id))){
@@ -699,9 +713,10 @@ function renderAssembleChoice(choice,failed=false){
     updateAssemblyControls();
     if(focusRef)panel.querySelector('[data-choice-ref="'+focusRef+'"]')?.focus({preventScroll:true});
 }
-$('create').onclick=()=>work(async()=>{if(message&&!resetArmed){resetArmed=true;notice('再次点击创建 / 重置对局将重新开局。');return;}resetArmed=false;const d=await api('create',{preset:$('preset').value,opponent:$('opponent-mode').value});saveToken(d.token);botPaused=false;pauseAfterWork=false;botClientError='';render(await api('view'));});
-$('opponent-mode').onchange=()=>{if(message&&!message.handoff)void setOpponent($('opponent-mode').value);};
+$('create').onclick=()=>work(async()=>{if(message&&!resetArmed&&$('welcome').hidden){resetArmed=true;notice('再次点击创建 / 重置对局将重新开局。');return;}resetArmed=false;const d=await api('create',{preset:$('preset').value,opponent:$('opponent-mode').value});saveToken(d.token);botPaused=false;pauseAfterWork=false;botClientError='';render(await api('view'));});
+$('opponent-mode').onchange=()=>{if(message&&!message.handoff&&$('welcome').hidden)void setOpponent($('opponent-mode').value);};
 $('bot-control').onclick=()=>{
+    if(message?.matchup&&message.opponent.mode!=='ai'){void setOpponent('ai');return;}
     if(botPaused){void setOpponent('human');return;}
     if(message?.opponent?.error||botClientError){void setOpponent('ai');return;}
     botPaused=true;pauseAfterWork=busy;stopBotTimer();updateBotControls();
@@ -720,6 +735,7 @@ $('switch').onclick=()=>work(async()=>{const d=await api('handoff');saveToken(d.
 $('ready').onclick=()=>work(async()=>render(await api('ready')));
 $('end').onclick=()=>submit({type:'end_turn'});$('fallback').onclick=$('end').onclick;
 $('source').onchange=renderActions;$('type').onchange=renderActions;
+initArena();
 if(token)work(async()=>render(await api('view')));
 
 
@@ -837,8 +853,9 @@ function paintSelection(){
         b.title=magnetic?'磁力合体至 '+name(entities()[magnetic.magnetic_target]):'放置随从';
     }
     if(!selected){
+        if(message.matchup){$('interaction-hint').textContent=matchHint();return;}
         const pending=message.observation.pending_choice;
-        $('interaction-hint').textContent=message.opponent?.error||botClientError?'托管已暂停，可重试或切换双人手动。':pending?.player_id===message.seat?'请在选择面板完成当前选择。':message.opponent?.mode==='ai'&&message.opponent.can_step?(pending?'电脑正在完成选择…':'电脑正在操作…'):pending?'等待另一位玩家选择，请交接座位。':'拖动手牌出牌，拖随从或英雄攻击；也可点击操作。';return;
+        $('interaction-hint').textContent=message.opponent?.error||botClientError?'托管已暂停，可重试或切换双人手动。':pending?.player_id===message.seat?'请在选择面板完成当前选择。':message.opponent?.mode==='ai'&&message.opponent.can_step?(pending?'电脑正在完成选择…':'电脑正在操作…'):pending?'等待另一位玩家选择，请交接座位。':matchMedia('(pointer:coarse)').matches?'轻点或拖动出牌，长按查看卡牌。':'拖动手牌出牌，拖随从或英雄攻击；也可点击操作。';return;
     }
     const first=actions[0];const label=name(entities()[source(first)]);
     if(choosingMode){
@@ -1027,10 +1044,10 @@ function hidePreview(){
     clearTimeout(previewTimer);previewTimer=null;
     if($('card-preview')){$('card-preview').hidden=true;$('card-preview').replaceChildren();}
 }
-function schedulePreview(c,anchor){
+function schedulePreview(c,anchor,touch=false){
     hidePreview();
     // Hand cards enlarge in their own fan instead of creating a second card.
-    if(anchor.closest('#players .hand'))return;
+    if(!touch&&anchor.closest('#players .hand'))return;
     if(busy||selected||tabletopDrag?.active||!c.card_id)return;
     previewTimer=setTimeout(()=>{
         const panel=$('card-preview');
@@ -1038,12 +1055,23 @@ function schedulePreview(c,anchor){
         const clone=anchor.cloneNode(true);clone.removeAttribute('data-ref');clone.removeAttribute('aria-pressed');
         clone.className='card preview-card';clone.tabIndex=-1;clone.disabled=false;
         panel.replaceChildren(clone);panel.hidden=false;
+        if(touch){
+            // Once inspection starts, lifting or moving a finger must not play the card.
+            cancelTabletopDrag(false);dragClickRef=c.ref;dragClickUntil=Infinity;
+        }
         const rect=anchor.getBoundingClientRect(),size=panel.getBoundingClientRect();
         const preferred=rect.left>innerWidth/2?rect.left-size.width-18:rect.right+18;
         panel.style.left=`${Math.max(8,Math.min(innerWidth-size.width-8,preferred))}px`;
         panel.style.top=`${Math.max(56,Math.min(innerHeight-size.height-8,rect.top-size.height/3))}px`;
-    },280);
+    },touch?420:280);
 }
+function releaseTouchPreview(e){
+    if(e.pointerType!=='touch')return;
+    if(dragClickUntil===Infinity)dragClickUntil=performance.now()+400;
+    hidePreview();
+}
+document.addEventListener('pointerup',releaseTouchPreview,true);
+document.addEventListener('pointercancel',releaseTouchPreview,true);
 function clearTargetLine(){if($('target-line')){$('target-line').setAttribute('hidden','');$('target-line').replaceChildren();}}
 function drawTargetLine(pointer,selection=selected){
     const svg=$('target-line');

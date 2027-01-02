@@ -99,7 +99,7 @@ pub(super) fn original_recipes(b: &Book) -> std::collections::HashSet<Name> {
             }
         }
     }
-    assert_eq!(sources.len(), 90);
+    assert_eq!(sources.len(), 89);
     assert!(sources.iter().all(|&id| b.faces[id].card.playable()));
     original
 }
@@ -116,7 +116,7 @@ pub(super) fn preset_recipes(b: &Book) -> std::collections::HashSet<Name> {
             }
         }
     }
-    assert_eq!(seen.len(), 8447);
+    assert_eq!(seen.len(), 8179);
     seen
 }
 // The five-cost pool is complete. Keep the rejection path independent of its contents.
@@ -242,7 +242,7 @@ fn catalogue_keeps_every_python_face() {
             b.recipes.len(),
             b.assembled.len()
         ),
-        (printed.len(), 258, 4803, 27371, 52986)
+        (printed.len(), 258, 4809, 27371, 52986)
     );
     let mut ordered: Vec<_> = b.assembled.keys().copied().collect();
     ordered.sort_unstable();
@@ -251,7 +251,7 @@ fn catalogue_keeps_every_python_face() {
     let mut stamp = 14695981039346656037u64;
     let mut supported = 0;
     let original = original_recipes(b);
-    assert_eq!(original.len(), 4984);
+    assert_eq!(original.len(), 4857);
     let mut old_stamp = stamp;
     let preset = preset_recipes(b);
     let mut preset_stamp = stamp;
@@ -287,8 +287,8 @@ fn catalogue_keeps_every_python_face() {
         }
         supported += usize::from(f.card.playable());
     }
-    assert_eq!(old_stamp, 0x11acf895c22f77cb);
-    assert_eq!(preset_stamp, 0x947e85c10757e2c3);
+    assert_eq!(old_stamp, 0xc7232c50a80ae678);
+    assert_eq!(preset_stamp, 0x856181cb5becd14d);
     assert_eq!(stamp, 0xf187f7f1fbf81808);
     assert_eq!(supported, b.assembled.len());
     println!(

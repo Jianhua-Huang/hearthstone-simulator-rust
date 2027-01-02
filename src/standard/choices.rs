@@ -1734,7 +1734,7 @@ impl Duel {
                     }
                 }
                 if targets.is_empty() {
-                    self.cthun_skill(i, source, k, target, presets::CthunSource::Remnant)?;
+                    self.cthun_skill(i, source, k, target, false)?;
                 } else {
                     self.offer_for(i, Choice::Remnant, source, targets);
                 }

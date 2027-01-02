@@ -162,10 +162,48 @@ pub(super) fn definition(name: Name) -> Card {
             })
         }
         "BE_087t" => Card::default(),
+        "BE_EVENT_103" => Card::script(|g, Play { i, .. }| {
+            let first = g.draw(i);
+            if g.p[i].has_fragments {
+                g.settle_fragments()?;
+            }
+            let second = g.draw(i);
+            if let (Some(a), Some(b)) = (first, second) {
+                if g.p[i].hand.contains(&a) && g.p[i].hand.contains(&b) {
+                    let ra = g.e[a].residence;
+                    let rb = g.e[b].residence;
+                    g.e[a].extra_mut().loot_partner = Some((b, rb));
+                    g.e[b].extra_mut().loot_partner = Some((a, ra));
+                }
+            }
+            Ok(())
+        }),
+        "BE_EVENT_104" => Card::script(|g, Play { i, id, .. }| {
+            if g.e[id].progress > 0 {
+                g.discover(i, id, "corrupted_past")?;
+            }
+            Ok(())
+        }),
+        "BE_EVENT_105" => Card::script(|g, p| {
+            if g.p[p.i].extra().played_old_god {
+                carved::spin(g, p)?;
+            }
+            Ok(())
+        }),
+        "BE_EVENT_106" => Card::script(|g, Play { i, id, .. }| {
+            g.p[i].max = (g.p[i].max + 1).min(g.p[i].mana_cap);
+            if g.p[i].original_deck.contains(&"BE_013") {
+                g.names(Choice::Remnant, id, SKILLS.to_vec());
+            }
+            Ok(())
+        }),
+        "BE_EVENT_108" => Card::script(|g, Play { i, .. }| {
+            g.p[i].extra_mut().old_god_discount += 2;
+            g.draw_sequence(i, 2)
+        }),
         "BE_EVENT_107" => Card::script(|g, Play { i, id, .. }| {
             if g.p[i].armor >= 3 {
                 g.p[i].lose_armor(3, g.turn);
-                // Keep the 37.2 ability values even when another minion repeats this cry.
                 g.names(Choice::Remnant, id, SKILLS.to_vec());
             }
             Ok(())
@@ -273,7 +311,7 @@ pub(super) fn definition(name: Name) -> Card {
         "BE_221" | "BE_222" | "BE_223" => Card::script(|game, Play { i, id, .. }| {
             let body = match game.e[id].name() {
                 "BE_221" => Effect::DrawCheaper,
-                "BE_222" => Effect::Summon("BE_222t"),
+                "BE_222" => Effect::SummonMany("BE_222t", 2),
                 _ => Effect::RandomEnemy(game.spell(i, 3)),
             };
             game.perform(i, id, body, usize::MAX)?;
@@ -290,13 +328,6 @@ pub(super) fn definition(name: Name) -> Card {
     }
 }
 
-// The frozen 37.0 decks predate the skill tuning in 37.0.2.
-pub(super) enum CthunSource {
-    Native,
-    Triggered,
-    Remnant,
-}
-
 impl Duel {
     pub(super) fn cthun_skill(
         &mut self,
@@ -304,54 +335,34 @@ impl Duel {
         id: Id,
         k: usize,
         target: Id,
-        source: CthunSource,
+        native: bool,
     ) -> Checked {
-        let remnant = matches!(source, CthunSource::Remnant);
-        let m = if matches!(source, CthunSource::Native) && self.p[i].skills == 15 {
-            3
+        // Only the original Old God benefits, starting with the next activation.
+        let m = if native && self.p[i].skills == 15 {
+            4
         } else {
             1
         };
         self.p[i].skills |= 1 << k;
         match k {
-            0 => self.split_hits(i, id, if remnant { 6 } else { 7 * m })?,
+            0 => self.split_hits(i, id, 6 * m)?,
             1 => {
                 let mut allies = self.minions(i);
                 allies.retain(|&j| j != id);
                 allies.sort_unstable();
                 for t in self.sample(&allies, 2) {
-                    self.buff(t, m * 2, if remnant { 2 } else { m * 3 })
+                    self.buff(t, m * 2, m * 2);
                 }
-            }
-            2 if remnant && target != 0 => {
-                let dealt = self.deal_from(i, id, target, 5);
-                self.drain_group(i, id, [dealt]);
-                self.deaths()?;
             }
             2 if target != 0 => {
-                let n = self.deal(target, 5 * m);
-                if n > 0 {
-                    self.heal_from(i, id, self.p[i].hero, n);
-                }
+                let dealt = self.deal_from(i, id, target, 5 * m);
+                self.drain_group(i, id, [dealt]);
                 self.deaths()?;
-            }
-            3 if remnant => {
-                for _ in 0..2 {
-                    for _ in 0..self.summon_quantity(i) {
-                        if self.p[i].board.len() >= 7 {
-                            return Ok(());
-                        }
-                        let x = self.alloc("BE_013t5")?;
-                        // Set the printed body before summon listeners, silence and return.
-                        self.e[x].imprint_growth(Some((2, 2)));
-                        self.summon(i, x, usize::MAX)?;
-                    }
-                }
             }
             3 => {
                 for _ in 0..2 {
                     self.spawn_group(i, i, "BE_013t5", usize::MAX, |g, t| {
-                        g.buff(t, (m - 1) * 2, (m - 1) * 3);
+                        g.buff(t, (m - 1) * 2, (m - 1) * 2);
                         Ok(())
                     })?;
                 }

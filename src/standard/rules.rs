@@ -665,6 +665,9 @@ impl Duel {
             Target::UndamagedMinion => e.hp == e.max,
             Target::DamagedEnemy => self.side(id) != i && e.hp < e.max,
             Target::LegendaryMinion => e.f.legend,
+            Target::NonLegendaryMinion { friendly } => {
+                !e.f.legend && (!friendly || self.side(id) == i)
+            }
             Target::FriendlyTribe(tribe) => self.side(id) == i && e.tribe(tribe),
             _ => false,
         }
@@ -825,9 +828,7 @@ impl Duel {
                 .iter()
                 .any(|f| f.kind == "minion" && f.printed_death))
             || matches!(e.f.card.play,Effect::Secret(s) if !self.can_set(i,s))
-            || (self.single_turn.is_some()
-                && e.name() == "BE_258"
-                && self.minions(1 - i).is_empty())
+            || (e.name() == "BE_258" && self.minions(1 - i).is_empty())
             || (e.name() == "EX1_407" && self.all().len() < 2)
             || (matches!(e.name(), "EX1_334" | "CS1_113") && p.board.len() >= 7)
             || e.f.card.manual_locked
@@ -1413,6 +1414,7 @@ impl Duel {
                 | Target::UndamagedMinion
                 | Target::DamagedEnemy
                 | Target::LegendaryMinion
+                | Target::NonLegendaryMinion { .. }
                 | Target::FriendlyTribe(_) => {
                     for &t in mins {
                         if self.spell_filter(i, target, self.at(t)) {

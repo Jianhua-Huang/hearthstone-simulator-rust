@@ -103,20 +103,20 @@ impl Duel {
             }
             "CAP_405t3" => {
                 let hand = self.p[j].hand.clone();
-                for x in self.sample(&hand, 2) {
+                for x in self.sample(&hand, 1) {
                     self.reactions
                         .push_back(Reaction::TakeFromHand(i, x, self.e[x].residence));
                 }
             }
             "CAP_405t4" => self.draw_sequence(i, 3)?,
             "CAP_405t5" => {
-                self.perform(i, id, Effect::BuffHand(3, 3), usize::MAX)?;
+                self.perform(i, id, Effect::BuffHand(2, 2), usize::MAX)?;
                 for x in self.minions(i) {
-                    self.buff(x, 3, 3);
+                    self.buff(x, 2, 2);
                 }
             }
             "CAP_405t6" => {
-                for token in self.pick("cycle3", 3, true)? {
+                for token in self.pick("cycle2", 3, true)? {
                     self.summon_then(i, token, 1, reactions::GroupReward::None);
                 }
             }

@@ -190,6 +190,10 @@ fn setup(columns: &[&str]) -> Duel {
             }
         }
     }
+    // A generated Waygate needs the original hand marker.
+    if name == "supplicant_2_2" {
+        g.p[0].starting_hand = Some(vec!["CORE_EX1_606"].into());
+    }
     g.sync_osk(0, false);
     g.sync_osk(1, false);
     g.refresh_team(0);
@@ -2239,11 +2243,25 @@ fn check_supported_branch(name: &str, g: &Duel, seat: Seat, a: Action) -> bool {
             if name.ends_with("610") {
                 assert_eq!(board[1..], ["TIME_610t2"; 6]);
             } else if name.contains("discover") {
-                assert_eq!(board[1..], ["TIME_046"]);
+                assert_eq!(board[1..], ["CAP_800"]);
             } else {
-                assert_eq!(board.len(), 1);
+                assert_eq!(board.len(), 2);
+                assert!(book().pools["wormhole"].contains(&board[1]));
             }
             assert!(live.wait.is_none() && live.reactions.is_empty());
+        }
+        "story_after_reject" | "umbra_1" => {
+            // The changed menu now resolves this former failure. Verify the
+            // selected minion, then inject a failure to exercise rollback.
+            let c = g.wait.as_ref().unwrap().options[a[3].trailing_zeros() as usize].0;
+            live.apply(a).unwrap();
+            assert!(live.e[g.e.len()..].iter().any(|x| x.name() == c));
+            let mut failed = g.clone();
+            failed.reject_summon = Some(c);
+            assert_eq!(failed.apply(a), Err(5));
+            assert_eq!(failed.audit(), g.audit());
+            assert_eq!(failed.rng, g.rng);
+            assert_eq!(failed.legal(seat), g.legal(seat));
         }
         "king_repeat" => {
             live.apply(a).unwrap();
@@ -2274,7 +2292,7 @@ fn check_supported_branch(name: &str, g: &Duel, seat: Seat, a: Action) -> bool {
             live.apply(pick).unwrap();
             assert_eq!(live.e[pupil].extra().carved, Some(choice));
         }
-        "ritual_double" | "dress_bat_double" => {
+        "ritual_double" => {
             live.apply(a).unwrap();
             let board: Vec<_> = live.p[seat]
                 .board
@@ -2282,12 +2300,7 @@ fn check_supported_branch(name: &str, g: &Duel, seat: Seat, a: Action) -> bool {
                 .map(|&x| live.e[x].name())
                 .collect();
             assert_eq!(board[0], "CORE_DAL_575");
-            if name == "ritual_double" {
-                assert_eq!(board[1..], ["BE_013t5"; 4]);
-            } else {
-                assert_eq!(board[1..], ["CORE_EX1_012"; 6]);
-                assert_eq!(live.p[seat].mana, before.mana - 8);
-            }
+            assert_eq!(board[1..], ["BE_013t5"; 4]);
             assert!(live.wait.is_none());
         }
         "tyrande_return" => {
@@ -2386,7 +2399,24 @@ fn check_supported_branch(name: &str, g: &Duel, seat: Seat, a: Action) -> bool {
 
 fn check_scenarios(key: &str, data: &[u8]) {
     tests::game();
-    let cases = tests::inflate(data);
+    // Keep the original Python fixtures intact. Versioned rows replace only
+    // affected cases. An old move that is no longer legal must be rejected.
+    let source = tests::inflate(data);
+    let delta = tests::inflate(if key == "history" {
+        include_bytes!("../../fixtures/37.2.2/history.tsv.gz")
+    } else {
+        include_bytes!("../../fixtures/37.2.2/spells.tsv.gz")
+    });
+    let mut cases = std::collections::BTreeMap::new();
+    for data in [&source, &delta] {
+        let mut unique = std::collections::HashSet::new();
+        for case in data.split("case\t").skip(1) {
+            let name = case.split_once('\t').unwrap().0;
+            assert!(unique.insert(name));
+            cases.insert(name, case);
+        }
+    }
+    let mut obsolete = 0;
     let mut failures = vec![];
     let mut steps = 0;
     let mut tested = std::collections::BTreeSet::new();
@@ -2396,7 +2426,7 @@ fn check_scenarios(key: &str, data: &[u8]) {
     let mut carved = std::collections::BTreeSet::new();
     let mut paid = std::collections::BTreeSet::new();
     let mut activated = std::collections::BTreeSet::new();
-    for case in cases.split("case\t").skip(1) {
+    for case in cases.into_values() {
         let mut lines = case.lines();
         let header: Vec<_> = lines.next().unwrap().split('\t').collect();
         let name = header[0];
@@ -2417,6 +2447,21 @@ fn check_scenarios(key: &str, data: &[u8]) {
                     .iter()
                     .map(|c| i64::from(code(c)))
                     .collect(),
+                "illegal" => {
+                    let a: Action = expected
+                        .into_iter()
+                        .map(|v| i32::try_from(v).unwrap())
+                        .collect::<Vec<_>>()
+                        .try_into()
+                        .unwrap();
+                    assert!(!g.legal(seat).contains(&a), "{name} step {n}");
+                    let before = g.audit();
+                    assert_eq!(g.apply(a), Err(3));
+                    assert_eq!(g.audit(), before);
+                    obsolete += 1;
+                    steps += 1;
+                    continue;
+                }
                 "step" | "reject" => {
                     let a: Action = expected
                         .into_iter()
@@ -2695,7 +2740,8 @@ fn check_scenarios(key: &str, data: &[u8]) {
     for cid in &book().pools["lesson_druid_ten"] {
         assert!(paid.contains(cid), "missing Final Frontier hand play {cid}");
     }
-    assert_eq!(tested.len(), 8370);
-    assert_eq!(steps, 27260);
-    println!("{} Python scenarios, {steps} actions", tested.len());
+    assert_eq!(tested.len(), 8371);
+    assert_eq!(obsolete, 95);
+    assert_eq!(steps, 27203);
+    println!("{} versioned scenarios, {steps} actions", tested.len());
 }

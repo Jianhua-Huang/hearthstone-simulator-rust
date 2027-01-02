@@ -4,6 +4,7 @@ use reactions::HitTargets;
 
 // One table for hand upgrades, cost reductions and replay history.
 const CORRUPT: &[(Name, Name)] = &[
+    ("DMF_117t", "DMF_117t2"),
     ("DMF_124", "DMF_124t"),
     ("DMF_124t", "DMF_124t"),
     ("DMF_248", "DMF_248t"),
@@ -38,7 +39,7 @@ impl Piece {
     }
 }
 pub(in crate::standard) fn is_corrupted(c: Name) -> bool {
-    CORRUPT.iter().any(|&(_, b)| b == c)
+    book().pools["corrupted_past"].contains(&c)
 }
 
 impl Duel {
@@ -79,6 +80,41 @@ impl Duel {
 pub(super) fn definition(name: Name) -> Option<Card> {
     use Effect::*;
     Some(match name {
+        "DMF_054t" => Card::script(|g, Play { i, .. }| {
+            if let Some(x) = g.tutor(i, Option::None, false) {
+                g.e[x].discount += 2;
+            }
+            Ok(())
+        }),
+        "DMF_090t" => Card::script(|g, Play { i, .. }| {
+            for &x in &g.p[i].hand {
+                if g.e[x].tribe("beast") {
+                    g.e[x].gain_stats(2, 2);
+                }
+            }
+            Ok(())
+        }),
+        "DMF_117t" | "DMF_117t2" => Card::script(|g, Play { i, id, .. }| {
+            let n = if g.rule_name(id) == "DMF_117t" { 2 } else { 3 };
+            let targets = g.minions(1 - i);
+            for x in g.sample(&targets, n) {
+                g.destroy_by(id, x);
+            }
+            g.deaths()
+        }),
+        "DMF_186a" => Card::play(FromPool("cycle7")),
+        "DMF_244t" => Card::play(SummonMany("CS2_101t", 5)),
+        "DMF_526a" => Card::script(|g, Play { i, .. }| {
+            if let Some(x) = g.tutor_matching(i, false, |e| e.f.kind == "minion" && e.has(RUSH)) {
+                g.buff(x, 2, 1);
+            }
+            Ok(())
+        }),
+        "DMF_730t" => Card::script(|g, Play { i, .. }| {
+            g.e[g.p[i].hero].turn_bonus += 4;
+            g.gain_armor(i, 6);
+            Ok(())
+        }),
         "DMF_080" | "DMF_080t" | "REV_013" => Card::default(), // hand upgrades
         "DMF_101" => Card::script(strike::<3>).target(Target::AnyMinionIfAvailable),
         "DMF_101t" => Card::script(strike::<12>).target(Target::AnyMinionIfAvailable),

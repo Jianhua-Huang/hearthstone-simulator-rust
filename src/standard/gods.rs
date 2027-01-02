@@ -125,17 +125,7 @@ impl Duel {
             }
             "BE_784t2" => self.summon_and_copy_pool(i, id, "yshaarj", false)?,
             "BE_784t4" => self.add_price(i, Price::NextCard(5)),
-            _ => self.cthun_skill(
-                i,
-                id,
-                k,
-                target,
-                if native {
-                    presets::CthunSource::Native
-                } else {
-                    presets::CthunSource::Triggered
-                },
-            )?,
+            _ => self.cthun_skill(i, id, k, target, native)?,
         }
         if native {
             self.reactions.push_back(Reaction::FinishSkill(i));

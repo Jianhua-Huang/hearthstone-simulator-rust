@@ -204,6 +204,9 @@ pub(super) enum Target {
     DamagedMinion,
     FrozenMinion,
     LegendaryMinion,
+    NonLegendaryMinion {
+        friendly: bool,
+    },
     FriendlyTribe(Name),
     FriendlyTribeIfAny(Name),
     EnemyTypedIfAny,
@@ -733,7 +736,7 @@ pub(super) enum Effect {
     DiscountOpposingMinion(i32),
     DrawDragons,
     RestoreAndSpill(i32),
-    Larvae(usize),
+    Larvae(usize, bool),
     HeraldDeath,
     SummonOwnTurn(Name),
     ShuffleCopies(Name, usize, bool),
@@ -1624,7 +1627,7 @@ pub(super) fn definition(name: Name) -> Card {
         "CORE_EX1_509" | "EX1_509" => passive.on(MurlocSummoned, BuffSelf(1, 0)),
         "CORE_WC_042" | "WC_042" => passive.on(ElementalPlay, BuffSelf(1, 0)),
         "CATA_130" => passive.on(LastMana, BuffSelf(1, 1)),
-        "BE_720" => Card::play(Larvae(1)),
+        "BE_720" => Card::play(Larvae(1, false)),
         "EDR_469" => Card {
             dormant_turns: INDEFINITE_DORMANCY,
             ..passive.on(ManualPower, Wake)
@@ -1909,7 +1912,7 @@ pub(super) fn definition(name: Name) -> Card {
             Ok(())
         }),
         "BE_012" => Card::script(|g, Play { id, .. }| {
-            if g.e[id].progress >= 2 {
+            if g.e[id].progress >= 1 {
                 g.names(Choice::Skill(1, SKILLS.to_vec()), id, SKILLS.to_vec());
             }
             Ok(())

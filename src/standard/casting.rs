@@ -463,6 +463,7 @@ impl Duel {
             | Target::UndamagedMinion
             | Target::DamagedEnemy
             | Target::LegendaryMinion
+            | Target::NonLegendaryMinion { .. }
             | Target::FriendlyTribe(_)) => self
                 .all()
                 .into_iter()

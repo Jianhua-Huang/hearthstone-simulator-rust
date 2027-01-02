@@ -401,7 +401,7 @@ pub(super) fn definition(name: Name) -> Card {
             Ok(())
         })
         .rewind(),
-        "BE_721" => Card::play(Draw(1)),
+        "BE_721" => Card::play(Draw(2)),
         "JAIL_446" => Card::play(GrantKiss),
         "CATA_206" => Card::default(),
         "CORE_ULD_178" => Card::script(|g, Play { id, .. }| {
@@ -936,7 +936,9 @@ impl Duel {
             (remaining, copies_left)
         };
         let pos = match reward {
-            GroupReward::Budget { pos, .. } | GroupReward::Forge(pos) => pos.saturating_add(entries.len()),
+            GroupReward::Budget { pos, .. } | GroupReward::Forge(pos) => {
+                pos.saturating_add(entries.len())
+            }
             _ => usize::MAX,
         };
         let x = if let GroupReward::Soldier(n) | GroupReward::Spire(n) = reward {

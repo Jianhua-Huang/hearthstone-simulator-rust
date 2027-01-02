@@ -2,12 +2,13 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>炉石测试场 · Rust</title>
+<title>炉石测试场 · 37.2.2</title>
 <link rel="stylesheet" href="/style.css">
 <body>
 <header>
-  <div class="brand"><span class="brand-mark" aria-hidden="true">✦</span><div><h1>炉石测试场</h1><p>Rust 本地对战</p></div></div>
-  <div class="controls">
+  <div class="brand"><span class="brand-mark" aria-hidden="true">✦</span><div><h1>炉石测试场</h1><p>Rust · 37.2.2</p></div></div>
+  <button id="open-match" hidden>选择对战</button>
+  <div id="legacy" class="controls">
     <select id="preset" aria-label="演示模式">
       <option value="practice">测试场 · 即刻出牌</option>
       <option value="standard">标准对战 · 兆示萨 vs 控制牧</option>
@@ -21,12 +22,22 @@
     </select>
     <button id="create">创建 / 重置对局</button>
   </div>
+  <div id="score" hidden><span></span><b>VS</b><span></span></div>
 </header>
 <main>
-  <section id="welcome" class="panel"><h2>开始测试对局</h2><p>创建对局后，拖动手牌至战场或目标；预备、交易、锻造拖向己方牌库。也可点击操作，自己的回合可设置法力和选牌测试。</p><p>默认由电脑操作对手；选择「双人手动」可交接座位。</p></section>
+  <section id="welcome">
+    <div id="modes"><button data-mode="play" aria-pressed="true">人机对战</button><button data-mode="watch" aria-pressed="false">双模型对战</button></div>
+    <div id="lineup">
+      <article><img alt=""><div><h2>我方</h2><select id="deck0" aria-label="我方套牌"></select><select id="model0" aria-label="我方模型"></select><p></p></div></article>
+      <b>VS</b>
+      <article><img alt=""><div><h2>对手</h2><select id="deck1" aria-label="对手套牌"></select><select id="model1" aria-label="对手模型"></select><p></p></div></article>
+    </div>
+    <div id="match-buttons"><button id="back" hidden>返回对局</button><button id="start-match">开始对战</button><button id="reload-models">刷新版本</button></div>
+    <p id="model-info" role="status"></p>
+  </section>
   <section id="curtain" class="panel" hidden><h2 id="handoff-title"></h2><p>请将设备交给下一位玩家，再确认查看自己的手牌。</p><button id="ready">我已接手，显示我的座位</button></section>
   <div id="game" hidden>
-    <section class="toolbar panel"><strong id="status"></strong><div><button id="bot-control" hidden>暂停托管</button><button id="refresh">刷新</button><button id="switch">交接座位</button></div></section>
+    <section class="toolbar panel"><strong id="status"></strong><div><select id="pace" aria-label="播放速度" hidden><option value="1400">慢速</option><option value="650" selected>常速</option><option value="150">快速</option></select><button id="bot-control" hidden>暂停托管</button><button id="refresh">刷新</button><button id="switch">交接座位</button></div></section>
     <section id="test-controls" class="panel" aria-label="测试设置">
       <div class="controls">
         <strong>测试</strong>
@@ -77,5 +88,6 @@
   <div id="card-results" aria-label="卡牌搜索结果"></div>
   <p class="lab-footnote">加入手牌后仍按正常规则支付费用、选择目标并结算；特殊条件需在场上满足。初始测试牌组保持固定。</p>
 </dialog>
+<script src="/arena.js"></script>
 <script src="/app.js"></script>
 </body></html>

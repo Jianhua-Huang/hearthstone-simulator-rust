@@ -110,7 +110,7 @@ pub(super) fn definition(name: Name) -> Card {
             Ok(())
         })
         .target(Target::SpellCharacter),
-        "BE_724" => Card::play(Effect::Larvae(3)),
+        "BE_724" => Card::play(Effect::Larvae(3, false)),
         "BE_720t1" | "BE_720t2" | "BE_720t3" | "BE_720t4" | "BE_720t5" | "BE_720t6"
         | "BE_720t7" | "BE_720t8" | "BE_720t9" | "BE_720t10" | "BE_720t11" => {
             Card::script(|game, Play { i, id, t, .. }| {

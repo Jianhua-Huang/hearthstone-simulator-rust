@@ -1,10 +1,10 @@
-//! Frozen observations came from the original Python engine. Optional fresh
+//! The 37.2.2 frozen games are Rust regressions. Optional upstream Python
 //! comparisons use its existing CLI, without copying its sources into this repo.
 use super::*;
 use serde_json::{json, Value};
 
 fn records() -> impl Iterator<Item = (u32, Value)> {
-    tests::inflate(include_bytes!("../../fixtures/presets.jsonl.gz"))
+    tests::inflate(include_bytes!("../../fixtures/37.2.2/presets.jsonl.gz"))
         .lines()
         .map(|l| serde_json::from_str(l).unwrap())
         .collect::<Vec<_>>()
@@ -13,7 +13,7 @@ fn records() -> impl Iterator<Item = (u32, Value)> {
 
 #[test]
 fn catalog_preserves_pool_order_and_recipe_ids() {
-    // FNV-1a of the pre-migration menus, sorted by row (never by candidate).
+    // FNV-1a of the 37.2.2 menus, sorted by row (never by candidate).
     fn stamp(keys: &[&str]) -> u64 {
         let mut rows: Vec<_> = CATALOG
             .lines()
@@ -31,7 +31,7 @@ fn catalog_preserves_pool_order_and_recipe_ids() {
                 (h ^ u64::from(b)).wrapping_mul(1099511628211)
             })
     }
-    assert_eq!(stamp(&["pool\t"]), 0x2b1ebe98b010690b);
+    assert_eq!(stamp(&["pool\t"]), 0x84fbabd736bdb2fc);
     assert_eq!(
         book().pools["instruments"],
         [
@@ -86,7 +86,7 @@ fn preset_reference_matches_views_moves_and_results() {
         }
     }
     assert!(current.is_none());
-    assert_eq!((games, steps), (4, 546));
+    assert_eq!((games, steps), (4, 521));
 }
 
 // The original CLI records public actions but not Rust's numeric action IDs.
@@ -109,7 +109,11 @@ fn upstream_action_trace() {
     assert_eq!(row["status"], "finished");
     assert_eq!(row["rejected_submissions"], 0);
     let mut game = Duel::new(4, 1010, 1).unwrap();
-    let mut reference = records().filter(|(s, _)| *s == 1010);
+    let old = tests::inflate(include_bytes!("../../fixtures/presets.jsonl.gz"));
+    let mut reference = old
+        .lines()
+        .map(|l| serde_json::from_str::<(u32, Value)>(l).unwrap())
+        .filter(|(s, _)| *s == 1010);
     for (i, item) in row["trace"].as_array().unwrap().iter().enumerate() {
         let (_, record) = reference.next().unwrap();
         assert_eq!(item["actor"], game.actor() + 1, "actor {i}");
@@ -161,6 +165,9 @@ fn native_lineup_checks_classes_copies_runes_and_sideboards() {
     );
     let dk = format!("HERO_11\t\t\trunes=1,0,2\t{}", dk.join("\t"));
     assert!(valid(&dk));
+    let knight = dk.replace("JAIL_450", "BE_285");
+    assert!(!valid(&knight.replace("1,0,2", "2,1,0")));
+    assert!(valid(&knight.replace("1,0,2", "3,0,0")));
     assert!(!valid(&dk.replace("1,0,2", "2,1,0")));
     assert!(!valid(&dk.replace("runes=1,0,2\t", "")));
     let make = |hero: &str, band: &str, source: &str| {
@@ -379,7 +386,7 @@ fn standard_step_profile() {
             game = None;
         }
     }
-    assert_eq!(cases.len(), 546);
+    assert_eq!(cases.len(), 521);
     let mut samples = Vec::new();
     for run in 0..10 {
         let mut ns = [0u128; 4];

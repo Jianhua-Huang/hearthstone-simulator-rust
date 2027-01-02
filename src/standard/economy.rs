@@ -169,7 +169,7 @@ pub(super) fn definition(name: Name) -> Card {
             Ok(())
         })
         .target(Target::SpellMinion),
-        "BE_722" => death(Larvae(2)),
+        "BE_722" => death(Larvae(2, true)),
         "CAP_803" => death(RestoreAndSpill(3)),
         "CORE_BT_201" | "BT_201" => death(SplitAttack),
         "CORE_YOD_026" | "YOD_026" => death(GiveAttack),

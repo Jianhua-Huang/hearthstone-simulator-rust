@@ -647,7 +647,7 @@ mod checks {
     fn training_preset_fingerprints() {
         let mut current = None;
         let mut digest = 0u64;
-        for l in tests::inflate(include_bytes!("../../fixtures/presets.jsonl.gz")).lines() {
+        for l in tests::inflate(include_bytes!("../../fixtures/37.2.2/presets.jsonl.gz")).lines() {
             let (seed, r): (u32, Value) = serde_json::from_str(l).unwrap();
             let (g, h) = current.get_or_insert_with(|| {
                 digest = 14695981039346656037;
@@ -682,9 +682,10 @@ mod checks {
                         }
                     }
                 }
-                let expected: Value =
-                    serde_json::from_str(include_str!("../../fixtures/training_digests.json"))
-                        .unwrap();
+                let expected: Value = serde_json::from_str(include_str!(
+                    "../../fixtures/37.2.2/training_digests.json"
+                ))
+                .unwrap();
                 assert_eq!(format!("{digest:016x}"), expected[seed.to_string()]);
                 current = None;
             }

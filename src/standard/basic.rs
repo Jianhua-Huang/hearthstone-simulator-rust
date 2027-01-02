@@ -189,7 +189,7 @@ pub(super) fn definition(name: Name) -> Card {
             }
             Ok(())
         })
-        .target(Target::FriendlySpellMinion),
+        .target(Target::NonLegendaryMinion { friendly: true }),
         "DINO_403" => Card::script(|g, Play { t, .. }| {
             g.mask_stats(t, 8, 8);
             g.e[t].flags |= CHARGE;

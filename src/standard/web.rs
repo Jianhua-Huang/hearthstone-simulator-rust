@@ -7,6 +7,11 @@ mod display;
 use display::{catalog, describe, visible};
 
 type ResultWeb<T> = Result<T, &'static str>;
+/// Public training metadata for the local inference process only.
+pub fn policy_index() -> Result<String, i32> {
+    training::index()
+}
+
 fn engine(code: i32) -> &'static str {
     match code {
         1 => "invalid_preset",
@@ -107,10 +112,12 @@ pub struct Table {
     viewer: Seat,
     curtain: bool,
     ai: bool,
+    models: Option<[Option<String>; 2]>,
     bot: Random,
     bot_window: (i32, u16),
     bot_error: Option<&'static str>,
     revision: u64,
+    steps: u64,
 }
 
 fn computer(mode: &Value) -> ResultWeb<bool> {
@@ -123,7 +130,25 @@ fn computer(mode: &Value) -> ResultWeb<bool> {
 
 impl Table {
     pub fn create(body: &Value) -> ResultWeb<Self> {
-        let mut game = setup(body["preset"].as_str().ok_or("invalid_preset")?).map_err(engine)?;
+        let game = setup(body["preset"].as_str().ok_or("invalid_preset")?).map_err(engine)?;
+        Self::open(game, computer(&body["opponent"])?, None)
+    }
+    // Only the host resolves model IDs and deck rows. Browser input is never a lineup.
+    pub fn matchup(
+        rows: &str,
+        models: [Option<String>; 2],
+        seed: u32,
+        first: u32,
+    ) -> ResultWeb<Self> {
+        if models[1].is_none() {
+            return Err("invalid_model");
+        }
+        let game = Lineup::parse(rows)
+            .and_then(|l| l.start_with_pool(seed, first, HistoricalPool::Playable))
+            .map_err(|_| "invalid_deck")?;
+        Self::open(game, true, Some(models))
+    }
+    fn open(mut game: Duel, ai: bool, models: Option<[Option<String>; 2]>) -> ResultWeb<Self> {
         let mut log = training::History::default();
         // A practice board was set up without opening hooks or event replay.
         for p in &game.p {
@@ -138,17 +163,21 @@ impl Table {
             log,
             viewer: 0,
             curtain: false,
-            ai: computer(&body["opponent"])?,
+            ai,
+            models,
             bot: Random::new(73),
             bot_window: (0, 0),
             bot_error: None,
             revision: 1,
+            steps: 0,
         })
     }
     fn controls(&self) -> (Option<&'static str>, Option<&'static str>) {
         let g = &self.game;
         let p = &g.p[self.viewer];
-        let unavailable = if g.winner != 0 {
+        let unavailable = if self.models.is_some() {
+            Some("match_locked")
+        } else if g.winner != 0 {
             Some("game_not_playing")
         } else if g.wait.is_some() {
             Some("choice_pending")
@@ -167,7 +196,12 @@ impl Table {
         self.ai
             && !self.curtain
             && self.game.winner == 0
-            && self.game.actor() != self.viewer
+            && self
+                .models
+                .as_ref()
+                .map_or(self.game.actor() != self.viewer, |m| {
+                    m[self.game.actor()].is_some()
+                })
             && self.bot_error.is_none()
     }
     fn view(&self) -> Value {
@@ -175,6 +209,13 @@ impl Table {
             return json!({"handoff":true,"seat":self.viewer+1});
         }
         let mut result = visible(&self.game, &self.log, self.viewer);
+        if let Some(m) = &self.models {
+            result["steps"] = json!(self.steps);
+            result["actor"] = json!(self.game.actor() + 1);
+            if m[0].is_some() {
+                result["actions"] = json!([]);
+            }
+        }
         let (mana, hand) = self.controls();
         result["test_controls"] = json!({"mana_enabled":mana.is_none(),"mana_reason":mana,
             "hand_enabled":hand.is_none(),"hand_reason":hand});
@@ -186,12 +227,19 @@ impl Table {
     fn commit(&mut self, mut game: Duel) {
         self.log.publish(&mut game);
         self.game = game;
+        self.steps += 1;
         self.revision += 1;
         self.bot_error = None;
     }
     fn play(&mut self, submitted: &Value) -> ResultWeb<()> {
         let g = &self.game;
-        if self.viewer != g.actor() || g.winner != 0 {
+        if self
+            .models
+            .as_ref()
+            .is_some_and(|m| m[self.viewer].is_some())
+            || self.viewer != g.actor()
+            || g.winner != 0
+        {
             return Err("invalid_action");
         }
         let mut action = submitted.clone();
@@ -239,7 +287,44 @@ impl Table {
         Ok(())
     }
 
+    fn model_step(&mut self, infer: impl FnOnce(Value) -> ResultWeb<Value>) -> ResultWeb<()> {
+        if !self.can_step() {
+            return Err("opponent_not_acting");
+        }
+        let g = &self.game;
+        let i = g.actor();
+        let model = self
+            .models
+            .as_ref()
+            .and_then(|m| m[i].as_deref())
+            .ok_or("invalid_model")?;
+        let actions = g.legal(i);
+        if actions.is_empty() {
+            return Err("no_legal_actions");
+        }
+        let reply = infer(
+            json!({"model":model,"obs":g.policy_v6(i,&actions),"actions":actions,"events":self.log.streams[i]}),
+        )?;
+        let index = reply["index"]
+            .as_u64()
+            .and_then(|n| usize::try_from(n).ok())
+            .ok_or("bad_policy_reply")?;
+        let action = *actions.get(index).ok_or("bad_policy_reply")?;
+        if reply["model"] != model || reply["action"] != json!(action) {
+            return Err("bad_policy_reply");
+        }
+        self.commit(g.successor(action).map_err(engine)?);
+        Ok(())
+    }
     pub fn request(&mut self, path: &str, body: &Value) -> ResultWeb<Value> {
+        self.request_with_policy(path, body, |_| Err("policy_unavailable"))
+    }
+    pub fn request_with_policy(
+        &mut self,
+        path: &str,
+        body: &Value,
+        infer: impl FnOnce(Value) -> ResultWeb<Value>,
+    ) -> ResultWeb<Value> {
         match path {
             "view" => return Ok(self.view()),
             "ready" if self.curtain => {
@@ -248,7 +333,7 @@ impl Table {
             }
             _ if self.curtain => return Err("handoff_pending"),
             "catalog" => return Ok(catalog().clone()),
-            "handoff" if !self.ai => {
+            "handoff" if !self.ai && self.models.is_none() => {
                 self.viewer = 1 - self.viewer;
                 self.curtain = true;
                 self.revision += 1;
@@ -278,7 +363,11 @@ impl Table {
                     self.bot_window = (0, 0);
                     self.revision += 1;
                 } else {
-                    let result = self.step();
+                    let result = if self.models.is_some() {
+                        self.model_step(infer)
+                    } else {
+                        self.step()
+                    };
                     if let Err(reason) = result {
                         self.bot_error = Some(reason);
                         self.revision += 1;
@@ -335,6 +424,45 @@ mod tests {
         Table::create(&json!({"preset":preset,"opponent":"ai"})).unwrap()
     }
 
+    #[test]
+    fn browser_models_use_actor_history_and_reject_wrong_reply() {
+        let mut t = table("standard");
+        t.models = Some([Some("a".into()), Some("b".into())]);
+        let root = t.view();
+        assert_eq!(root["actions"], json!([]));
+        assert_eq!(
+            t.request("test/mana", &json!({"revision":"1","mana":5})),
+            Err("match_locked")
+        );
+        assert_eq!(t.request("handoff", &Value::Null), Err("invalid_action"));
+        assert_eq!(
+            t.model_step(|_| Err("policy_unavailable")),
+            Err("policy_unavailable")
+        );
+        for bad in ["index", "model", "action"] {
+            let result = t.model_step(|p| {
+                let mut reply = json!({"index":0,"action":p["actions"][0],"model":p["model"]});
+                reply[bad] = json!(-1);
+                Ok(reply)
+            });
+            assert_eq!(result, Err("bad_policy_reply"));
+            assert_eq!(root, t.view());
+        }
+        let mut seen = [false; 2];
+        for _ in 0..5 {
+            let i = t.game.actor();
+            seen[i] = true;
+            let actions = t.game.legal(i);
+            let expected = json!({"obs":t.game.policy_v6(i,&actions),"actions":actions,"events":t.log.streams[i],"model":(["a","b"][i])});
+            t.model_step(|p| {
+                assert_eq!(p, expected);
+                let index = actions.iter().position(|a| a[0] != 0).unwrap();
+                Ok(json!({"model":p["model"],"index":index,"action":actions[index]}))
+            })
+            .unwrap();
+        }
+        assert_eq!(seen, [true, true]);
+    }
     #[test]
     fn browser_commands_preserve_stale_state_and_turn_rights() {
         let mut t = table("practice");

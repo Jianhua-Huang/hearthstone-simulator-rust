@@ -778,10 +778,11 @@ fn smoke_every_offered_recipe() {
     println!("one play per recipe: {ok} settled; {choice} opened choices; rejected {blocked:?}");
     println!("unsupported hand {unhandled_hand}, body {unhandled_body:?}");
     println!("unsupported recipe bodies: {missing}");
-    assert!(preset_ok >= 8446);
+    assert!(preset_ok + 1 >= preset.len());
     assert!(ok - preset_ok >= 6568, "lost an extended assembly effect");
     println!(
-        "preset settled {preset_ok}/8447; extended settled {}",
+        "preset settled {preset_ok}/{}; extended settled {}",
+        preset.len(),
         ok - preset_ok
     );
     // Keep the frozen past-minion ticket. It must resolve with its original roll.

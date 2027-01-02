@@ -1969,6 +1969,22 @@ impl Duel {
         self.event(9, i, 0);
         self.progress_stored_on_play(i, source);
         self.record_turn_card(i, source, face);
+        if face.flags & GOD != 0 {
+            self.p[i].extra_mut().played_old_god = true;
+        }
+        if let Some((other, entry)) = self.e[source].extra().loot_partner {
+            self.e[source].extra_mut().loot_partner = None;
+            if self.p[i].hand.contains(&other)
+                && self.e[other].residence == entry
+                && self.e[other]
+                    .extra()
+                    .loot_partner
+                    .is_some_and(|(x, _)| x == source)
+            {
+                self.e[other].extra_mut().loot_partner = None;
+                self.discard_hand_card(i, other);
+            }
+        }
         if let Some(group) = self.e[source].extra().manastorm {
             self.e[source].extra_mut().manastorm = None;
             for &x in &self.p[i].hand {
@@ -2042,7 +2058,10 @@ impl Duel {
             }
             if e.extra().corrupt_source == Some(source) {
                 e.extra_mut().corrupt_source = None;
-                if matches!(e.name(), "EDR_846" | "TOY_341" | "TOY_341t") {
+                if matches!(
+                    e.name(),
+                    "EDR_846" | "TOY_341" | "TOY_341t" | "BE_EVENT_104"
+                ) {
                     e.progress = 1;
                 } else if let Some(form) = e.corrupt_form() {
                     if e.name() == "DMF_124t" {
